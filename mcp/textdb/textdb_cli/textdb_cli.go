@@ -46,6 +46,7 @@ func main() {
   textdb_cli get    KEY
   textdb_cli put    KEY VALUE
   textdb_cli keys
+  textdb_cli all
   textdb_cli prefix KEY_PREFIX
   textdb_cli match  KEY_PATTERN
 `)
