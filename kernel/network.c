@@ -143,6 +143,7 @@ void ExecuteReceivedCommand(const gbyte* quint) {
     }
 
     gIrqRestore(cc_value);
+  } else if (cmd == NEKOT_PEEK) {  // 73
   } else {
     gFatal("XRC", cmd);
   }
