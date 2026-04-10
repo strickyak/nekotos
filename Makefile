@@ -2,6 +2,7 @@ all: \
   BINARY \
   for-16k-cocoio \
   for-16k-bonobo \
+  for-16k-bonobo-gomar \
   ##
 
 BINARY:
@@ -19,7 +20,14 @@ for-16k-bonobo:
 	rm -rf build-$@/*
 	mkdir -p build-$@
 	sh create-submakefile.sh > build-$@/Makefile $@ \
-        RAM_LIMIT=16384 NET_TYPE=bonobo
+        RAM_LIMIT=16384 NET_TYPE=bonobo NET_PORT=0xff68
+	make -C build-$@
+
+for-16k-bonobo-gomar:
+	rm -rf build-$@/*
+	mkdir -p build-$@
+	sh create-submakefile.sh > build-$@/Makefile $@ \
+        RAM_LIMIT=16384 NET_TYPE=bonobo NET_PORT=0xff78
 	make -C build-$@
 
 clean:
