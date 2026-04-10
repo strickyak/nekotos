@@ -335,9 +335,9 @@ func (g *Gamer) HandlePacket(p Packet) {
 	}
 }
 
-func ExtractCString(bb []byte) string {
+func ExtractCString(bb []byte, max int) string {
 	var z []byte
-	for i := 0; i < 64 && i < len(bb); i++ {
+	for i := 0; i < max && i < len(bb); i++ {
 		x := bb[i]
 		if x <= 32 || x > 126 {
 			return string(z)
@@ -352,7 +352,7 @@ const Dont_CausesHangs = false
 func (g *Gamer) HandleClientRequest(p uint, pay []byte) {
 	switch p {
 	case 'a': // Game Abort
-		why := ExtractCString(pay)
+		why := ExtractCString(pay, 60)
 		Log("%q Game Aborted: %q\n", g, why)
 		if Dont_CausesHangs {
 			g.PrintLine(Format("*** GAME ABORTED: %s", why))
@@ -360,7 +360,7 @@ func (g *Gamer) HandleClientRequest(p uint, pay []byte) {
 		g.SendPacket(N_START, 0, nil)
 
 	case 'c': // Game Chain
-		filename := ExtractCString(pay)
+		filename := ExtractCString(pay, 60)
 		Log("%q CHAIN => %q <=\n", g, filename)
 		if Dont_CausesHangs {
 			g.PrintLine(Format("*** GAME CHAIN TO %s", filename))
@@ -368,7 +368,7 @@ func (g *Gamer) HandleClientRequest(p uint, pay []byte) {
 		g.LaunchGame(filename)
 
 	case 'o': // Game Over
-		why := ExtractCString(pay)
+		why := ExtractCString(pay, 60)
 		Log("%q Game Over: %q\n", g, why)
 		if Dont_CausesHangs {
 			g.PrintLine(Format("*** GAME OVER: %s", why))
