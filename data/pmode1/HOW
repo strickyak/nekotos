@@ -1,0 +1,1 @@
+for x in *.png ; do echo   $x..... ;  ( cd ~/modoc/coco-shelf/nekotos/tools/; ( go run ./whatpmode  ~/Pictures/pmode1/"$x"  2>&1 1>/dev/null  | grep PMODE1\ Normal ) && cp -v  ~/Pictures/pmode1/"$x"  ~/modoc/coco-shelf/nekotos/data/pmode1/$(md5sum < ~/Pictures/pmode1/"$x" | awk '{print $1}' ).png  )  ; done
