@@ -2,15 +2,17 @@ import re, sys
 
 def err(s): print(s, file=sys.stderr)
 
-if len(sys.argv) != 3:
-    err("ERROR: Requires 2 arguments.")
-    err("USAGE:   python3 n1preprocess.py input.c _tmp_output.c")
+if len(sys.argv) != 4:
+    err("ERROR: Requires 3 arguments.")
+    err("USAGE:   python3 n1preprocess.py input.c _tmp_output.c preload_output")
     sys.exit(13)
 
-r = open(sys.argv[1], "r")
-w = open(sys.argv[2], "w")
+r = open(sys.argv[1], "r")   # game.c input
+w = open(sys.argv[2], "w")   # processed game.c output
+b = open(sys.argv[3], "wb")  # preloaded binary data output
 
 DoesDefineScreen = re.compile(r'\s*gSCREEN\s*[(]\s*(\w+)\s*,\s*(\d+)\s*[)]').match
+DoesDefineLoadScreen = re.compile(r'\s*gLOADSCREEN\s*[(]\s*(\w+)\s*,\s*(\d+)\s*,\s*"([^"]+)"\s*[)]').match
 DoesDefineRegion = re.compile(r'\s*gREGION\s*[(]\s*(\w+)\s*,\s*([\w ]+)[)]').match
 
 ceiling = 0x4000
@@ -23,6 +25,18 @@ def DefineScreen(ds):
     ceiling -= pages*256
     screens.append(dict(name=name, addr=ceiling, pages=pages))
 
+def DefineLoadScreen(ds):
+    global ceiling, screens
+    name, pages, resource = ds[1], int(ds[2]), ds[3]
+    ceiling -= pages*256
+    screens.append(dict(name=name, addr=ceiling, pages=pages))
+
+    contents = open("../data/" + resource, "rb").read()
+    header = bytes([0, int(len(contents) / 256), len(contents) % 256, int(ceiling / 256), ceiling % 256])
+    b.write(header)
+    b.write(contents)
+    b.flush()
+
 def DefineRegion(dr):
     global screens
     name, ctype = dr[1], dr[2]
@@ -31,9 +45,11 @@ def DefineRegion(dr):
 lines = [x.rstrip() for x in r]
 for line in lines:
     ds = DoesDefineScreen(line)
+    dl = DoesDefineLoadScreen(line)
     dr = DoesDefineRegion(line)
 
     if ds: DefineScreen(ds)
+    if dl: DefineLoadScreen(dl)
     if dr: DefineRegion(dr)
 
 def out(s): print(s, file=w)

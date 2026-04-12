@@ -152,6 +152,8 @@ gword PinDownGlobalNames[] gSETUP_DATA = {
 
     (gword)gTextScreen,
     (gword)gPMode1Screen,
+    (gword)gPMode3Screen,
+    (gword)gPMode4Screen,
     (gword)gModeScreen,
     (gword)xAfterSetup,
     (gword)xSendControlPacket,

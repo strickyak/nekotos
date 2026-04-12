@@ -62,6 +62,59 @@ func getClosestColor(c color.Color) string {
 	return bestColor
 }
 
+// compressRLE implements the custom Run-Length Encoding logic
+func compressRLE(raw []byte) []byte {
+	var comp []byte
+	var rawBuf []byte
+
+	// Helper to flush accumulated uncompressed bytes
+	flushRaw := func() {
+		for len(rawBuf) > 0 {
+			chunkSize := len(rawBuf)
+			if chunkSize > 127 {
+				chunkSize = 127
+			}
+			comp = append(comp, byte(chunkSize))
+			comp = append(comp, rawBuf[:chunkSize]...)
+			rawBuf = rawBuf[chunkSize:]
+		}
+	}
+
+	i := 0
+	n := len(raw)
+	for i < n {
+		// Look ahead to count repeats of the current byte
+		count := 1
+		for i+count < n && raw[i+count] == raw[i] && count < 127 {
+			count++
+		}
+
+		if count >= 3 {
+			// We found a run of 3 or more. Flush any pending uncompressed data first.
+			flushRaw()
+
+			// Append repeat prefix (128 + count) and the byte value itself
+			comp = append(comp, byte(128+count), raw[i])
+			i += count
+		} else {
+			// Less than 3 repeats, treat as raw data
+			rawBuf = append(rawBuf, raw[i])
+			if len(rawBuf) == 127 {
+				flushRaw() // Max chunk size reached, force flush
+			}
+			i++
+		}
+	}
+
+	// Flush any remaining uncompressed data at the end of the image
+	flushRaw()
+
+	// Append the special terminating 0
+	comp = append(comp, 0)
+
+	return comp
+}
+
 func main() {
 	if len(os.Args) != 2 {
 		fmt.Fprintln(os.Stderr, "Usage: cococheck <image.png>")
@@ -165,11 +218,8 @@ func main() {
 		os.Exit(1)
 	}
 
-	// Log successful identification to stderr
-	fmt.Fprintf(os.Stderr, "Validated: %s (Outputting C struct to stdout)\n", modeStr)
-
-	// Generate Framebuffer
-	var framebuffer []byte
+	// Generate Raw Framebuffer
+	var rawFramebuffer []byte
 
 	if pmodeNum == 1 || pmodeNum == 3 {
 		// 4 Colors, 2 bits per pixel, 4 pixels per byte
@@ -177,7 +227,6 @@ func main() {
 			for x := 0; x < hwWidth; x += 4 {
 				var b byte
 				for i := 0; i < 4; i++ {
-					// If PMODE3, we step by 2 on the PNG X-axis to drop the double-width pixels
 					pngX := x + i
 					if pmodeNum == 3 {
 						pngX *= 2
@@ -186,7 +235,7 @@ func main() {
 					bitVal := activeColorMap[c]
 					b = (b << 2) | (bitVal & 0x03)
 				}
-				framebuffer = append(framebuffer, b)
+				rawFramebuffer = append(rawFramebuffer, b)
 			}
 		}
 	} else if pmodeNum == 4 {
@@ -199,21 +248,29 @@ func main() {
 					bitVal := activeColorMap[c]
 					b = (b << 1) | (bitVal & 0x01)
 				}
-				framebuffer = append(framebuffer, b)
+				rawFramebuffer = append(rawFramebuffer, b)
 			}
 		}
 	}
 
-	// Output the C99 Initializer to stdout with the added framebuffer length
-	// struct: { pmode, color_set, width, height, framebuffer_size, { ... } }
-	fmt.Printf("{ %d, %d, %d, %d, %d, {\n", pmodeNum, colorSetNum, hwWidth, hwHeight, len(framebuffer))
-	for i, b := range framebuffer {
+	// Compress the framebuffer
+	compressedFramebuffer := compressRLE(rawFramebuffer)
+
+	// Log successful identification and compression stats to stderr
+	fmt.Fprintf(os.Stderr, "Validated: %s (Raw: %d bytes, Compressed: %d bytes)\n",
+		modeStr, len(rawFramebuffer), len(compressedFramebuffer))
+
+	// Output the C99 Initializer to stdout
+	fmt.Printf("{ %d, %d, %d, %d, %d, {\n",
+		pmodeNum, colorSetNum, hwWidth, hwHeight, len(compressedFramebuffer))
+
+	for i, b := range compressedFramebuffer {
 		if i%8 == 0 {
 			fmt.Print("  ")
 		}
 		fmt.Printf("0x%02X,", b)
 
-		if i%8 == 7 || i == len(framebuffer)-1 {
+		if i%8 == 7 || i == len(compressedFramebuffer)-1 {
 			fmt.Println()
 		} else {
 			fmt.Print(" ")

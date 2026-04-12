@@ -53,12 +53,13 @@ do
     x=$(basename $g .game)
 
     echo "$x.game: ../games/$x/game.c"
-	echo '	python3 ../kernel/n1preprocess.py $<' $x.c
+	echo '	python3 ../kernel/n1preprocess.py $<' $x.c $x.preload
     echo '	$(GCC) -fwhole-program -S $(GCFLAGS)' -I../games/$x -I.. -I../.. $x.c
 
 	echo '	cat _kernel_sym.s >>' $x.s
 	echo '	$(LWASM)' -o$x.o $x.s --list=$x.o.list --map=$x.o.map --symbol-dump=$x.o.sym
-	echo '	$(LWLINK) --decb' --output=$x.game $x.o -lgcc --entry=__n1pre_entry --script=_game.script --map=$x.map
+	echo '	$(LWLINK) --decb' --output=$x.post $x.o -lgcc --entry=__n1pre_entry --script=_game.script --map=$x.map
+	echo '	cat' $x.preload $x.post \> $x.game
 	echo '	grep "^Section:"' $x.map
 	echo '	cp -vf' $x.game /tmp/$x.game
 	echo '	cp -vf' $x.game /tmp/$x.'$$(cat _kernel.decb.hash).game'
