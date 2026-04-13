@@ -25,9 +25,9 @@ def DefineScreen(ds):
     ceiling -= pages*256
     screens.append(dict(name=name, addr=ceiling, pages=pages))
 
-def DefineLoadScreen(ds):
+def DefineLoadScreen(dl):
     global ceiling, screens
-    name, pages, resource = ds[1], int(ds[2]), ds[3]
+    name, pages, resource = dl[1], int(dl[2]), dl[3]
     ceiling -= pages*256
     screens.append(dict(name=name, addr=ceiling, pages=pages))
 

@@ -28,7 +28,7 @@ KERNEL_CFILES=$(
 
 # And all the games.
 GAMES=$(
-    for x in games/[a-z]*/game.c
+    for x in games/[_a-z]*/game.c
     do
         NAME="$(basename $(dirname $x))"
         echo "$NAME.game"
