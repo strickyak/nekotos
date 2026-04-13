@@ -6,10 +6,10 @@ static void DoBreak(gbool shifted) {
     // Switch focus to chat.
     gKern.focus_game = gFALSE;
     if (shifted) {
-        gKern.focus_debug = shifted;
-        memset_words(CONSOLE_BEGIN, ('.'<<8) + '.', CONSOLE_LEN>>1);
         NowSwitchToChatScreen();
-        xSendControlPacket('d', (gbyte*)"DEBUG", 6);
+        gKern.focus_debug = shifted;
+        xSendControlPacket('d', (gbyte*)"SHIFT-BREAK", 12);
+        NowSwitchToChatScreen();
     } else {
         NowSwitchToChatScreen();
     }
