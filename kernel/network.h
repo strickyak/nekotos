@@ -30,6 +30,7 @@ void Network_Init(void);
 #define NEKOT_POKE 66
 #define NEKOT_CALL 67
 #define NEKOT_LAUNCH 68
+#define NEKOT_PEEK 73
 
 // Cmd bytes from coco to MCP.
 #define NEKOT_KEYSCAN 69

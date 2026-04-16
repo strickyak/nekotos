@@ -14,8 +14,8 @@ void WaitFor10HzTick() {
 }
 
 void WaitFor1HzTick() {
-  gbyte t = gPeek1(&gMono.seconds);
-  while (gPeek1(&gMono.seconds) == t) {
+  gbyte t = gPeek2(&gMono.seconds);
+  while (gPeek2(&gMono.seconds) == t) {
   }
 }
 

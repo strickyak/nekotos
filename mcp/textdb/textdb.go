@@ -63,12 +63,13 @@ func (db *TextDB) SlurpFile(filename string) {
 }
 
 func (db *TextDB) AddLine(line string, i int, filename string) {
+	if strings.HasPrefix("#", line) {
+		return // Comment line starting with # is OK.
+	}
+
 	ww := strings.Split(line, "\t")
 	// Want: ( key ts value )
 	if len(ww) < 5 || ww[0] != "(" || !strings.HasPrefix(ww[4], ")") {
-		if strings.HasPrefix("#", line) {
-			return // Comment line starting with # is OK.
-		}
 		log.Fatalf("Bad TextDB line %q:%d:  %q", filename, i, line)
 	}
 

@@ -2,9 +2,9 @@
 
 #include "kernel/private.h"
 
-#define bCONTROL 0xFF68
-#define bSTATUS 0xFF69
-#define bDATA 0xFF6A
+#define bCONTROL (NET_PORT+0)
+#define bSTATUS (NET_PORT+1)
+#define bDATA (NET_PORT+2)
 
 #define bOKAY 0
 #define bNOTYET 1

@@ -87,6 +87,10 @@ typedef union gWordOrBytes {
 #define gCONST const  // For variables the Kernel changes, but Games must not.
 #endif
 
+#ifndef gALWAYS_INLINE
+#define gALWAYS_INLINE inline __attribute__((always_inline))
+#endif
+
 // You should not use things directly from "kernel/friend.h";
 // they are required for some "kernel/public.h" macros to work.
 #include <stdarg.h>  // You can write functions like `printf` with `...` args.
@@ -313,6 +317,7 @@ struct kern {
   // keyboard (not scan it!) and the game's screen is
   // not visible -- the Chat screen is shown, instead.
   gbool volatile focus_game;
+  gbool volatile focus_debug;
 
   // gKern.always_true must always be set to 1.
   // Sampled by gALWAYS.

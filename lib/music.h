@@ -26,7 +26,7 @@ void MusicInit(gbyte voice, struct tone* tones) {
 volatile gbyte audio;
 volatile gword volt;
 
-__attribute__((always_inline)) inline  void VoiceStep(struct voice* v) {
+gALWAYS_INLINE void VoiceStep(struct voice* v) {
         struct tone* t = v->tone;
 
         // If this one tone if finished
