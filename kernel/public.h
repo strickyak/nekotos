@@ -146,6 +146,11 @@ void gIrqRestore(gbyte cc_value);
 // a reserved framebuffer of the specified number of 256-byte pages.
 #define gSCREEN(Name, NumPages)  // LIKE: extern gbyte Name[NumPages*256];
 
+// gLOADSCREEN(Name,NumPages,Filename) is like gSCREEN but the
+// memory at Name is pre-loaded with the contents of Filename
+// which is relative to the "data" directory of this "nekotos" repo.
+#define gLOADSCREEN(Name, NumPages, Filename)  // LIKE: extern gbyte Name[NumPages*256];
+
 // gREGION(Name,Type) declares Name to be a global variable
 // of the specified type.
 #define gREGION(Name, Type)  // LIKE: extern Type Name;
@@ -227,6 +232,10 @@ void gTextScreen(gbyte* screen_addr, gbyte colorset);
 
 // gPMode1Screen sets the VDG screen mode for game play to PMode1 graphics.
 void gPMode1Screen(gbyte* screen_addr, gbyte colorset);
+// gPMode3Screen sets the VDG screen mode for game play to PMode3 graphics.
+void gPMode3Screen(gbyte* screen_addr, gbyte colorset);
+// gPMode4Screen sets the VDG screen mode for game play to PMode4 graphics.
+void gPMode4Screen(gbyte* screen_addr, gbyte colorset);
 
 // gModeScreen sets the VDG screen mode for game play to the given modes.
 // TODO: document modes.

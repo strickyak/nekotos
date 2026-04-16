@@ -55,6 +55,7 @@ var Abbrevs = map[string]string{
 	"F": "forth",
 	"S": "spacewar",
 	"G": "cow-glider",
+	"Y": ".Y1",
 }
 
 type Gamer struct {
@@ -351,6 +352,14 @@ const Dont_CausesHangs = false
 
 func (g *Gamer) HandleClientRequest(p uint, pay []byte) {
 	switch p {
+
+	case 'd': // Shift-Break Debug
+		why := ExtractCString(pay, 60)
+		Log("%q Shift-Break Debug: %q\n", g, pay)
+		// For now, we have no debug routine, so kill game.
+		g.PrintLine(Format("*** GAME KILLED: %q", why))
+		g.SendPacket(N_START, 0, nil)
+
 	case 'a': // Game Abort
 		why := ExtractCString(pay, 60)
 		Log("%q Game Aborted: %q\n", g, why)
@@ -592,6 +601,8 @@ func (g *Gamer) LaunchKernel(target string) {
 }
 
 func (g *Gamer) LaunchGame(gamename string) {
+	gamename = strings.ReplaceAll(gamename, ".", "_") // Substitue _ for .
+
 	if newname, ok := Abbrevs[gamename]; ok {
 		gamename = newname
 	}

@@ -93,12 +93,28 @@ void gTextScreen(gbyte* fb, gbyte colorset) {
   if (gKern.focus_game) NowSwitchToGameScreen();
 }
 void gPMode1Screen(gbyte* fb, gbyte colorset) {
-  if (0) PutChar('#');
+  if (0) PutChar('1');
   Vdg.game_vdg_mode = (colorset ? 0xC8 : 0xC0);
   Vdg.game_sam_mode = 0x04;
   Vdg.game_framebuffer = fb;
   mode_lock = Vdg.game_vdg_mode;
   if (gKern.focus_game) NowSwitchToGameScreen();
+}
+void gPMode3Screen(gbyte* fb, gbyte colorset) {
+    if (0) PutChar('3');
+    Vdg.game_vdg_mode = (colorset ? 0xE8 : 0xE0);
+    Vdg.game_sam_mode = 0x06;
+    Vdg.game_framebuffer = fb;
+    mode_lock = Vdg.game_vdg_mode;
+    if (gKern.focus_game) NowSwitchToGameScreen();
+}
+void gPMode4Screen(gbyte* fb, gbyte colorset) {
+    if (0) PutChar('4');
+    Vdg.game_vdg_mode = (colorset ? 0xF8 : 0xF0);
+    Vdg.game_sam_mode = 0x06;
+    Vdg.game_framebuffer = fb;
+    mode_lock = Vdg.game_vdg_mode;
+    if (gKern.focus_game) NowSwitchToGameScreen();
 }
 void gModeScreen(gbyte* fb, gbyte vdg_mode, gbyte sam_mode) {
   if (0) PutChar('=');

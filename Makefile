@@ -1,9 +1,14 @@
 all: \
   BINARY \
+  slides \
   for-16k-cocoio \
   for-16k-bonobo \
+  for-16k-bonobo-gomar \
   ##
   # for-16k-bonobo-gomar
+
+slides:
+	( cd games/ ; sh mk-coco2-views.sh )
 
 BINARY:
 	make -C mcp/mcp-bonobo-only all
