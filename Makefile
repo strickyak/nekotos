@@ -3,7 +3,6 @@ all: \
   slides \
   for-16k-cocoio \
   for-16k-bonobo \
-  for-16k-bonobo-gomar \
   ##
   # for-16k-bonobo-gomar
 
