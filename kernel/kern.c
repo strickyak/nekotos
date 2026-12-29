@@ -31,6 +31,9 @@ void gFatal(const char* why, gword arg) {
   PutStr(": ");
   PutStr(why);
   PutStr("\n$");
+#if NET_TYPE_bonobo && POSTMORTEM
+  PostmortemTrigger();
+#endif
 #if 0
   const gbyte* p = (const gbyte*)gPeek2(4);
   PutHex((gword)p);

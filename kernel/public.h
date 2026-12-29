@@ -344,6 +344,9 @@ struct kern {
 
   // Internal.
   gword volatile saved_stack_pointer;
+  gword volatile postmortem_sp;
+  gbyte volatile postmortem_active;
+  gbyte volatile bonobo_busy;
 };
 extern struct kern gKern;
 

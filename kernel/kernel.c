@@ -9,6 +9,7 @@
 #include "kernel/main.c"
 #include "kernel/mono.c"
 #include "kernel/network.c"
+#include "kernel/postmortem.c"
 #include "kernel/prelude.c"
 #include "kernel/private.h"
 #include "kernel/score.c"

@@ -182,6 +182,10 @@ gword PinDownGlobalNames[] gSETUP_DATA = {
 
 #ifdef NET_TYPE_bonobo
     (gword)&gBonoboStartRepeatingNMI,
+#if POSTMORTEM
+    (gword)&Postmortem_Asm_Wrapper,
+    (gword)&gFatalSWI3_c,
+#endif
 #endif
 };
 
@@ -198,7 +202,12 @@ gword coco3_relays[] gSETUP_DATA = {
     0xFEEE, 0xFEF1, 0xFEF4, 0xFEF7, 0xFEFA, 0xFEFD,
 };
 gfunc handlers[] gSETUP_DATA = {
-    gFatalSWI3,        gFatalSWI2, gFatalFIRQ,
+#if NET_TYPE_bonobo && POSTMORTEM
+    gFatalSWI3_entry,
+#else
+    gFatalSWI3,
+#endif
+    gFatalSWI2, gFatalFIRQ,
     Irq_Handler_entry, gFatalSWI1, HandleNMI,
 };
 

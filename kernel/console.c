@@ -6,6 +6,9 @@ void PutRawByte(gbyte x) {
   memcpy_words(STIFF_BEGIN, STIFF_BEGIN + 1, STIFF_LEN / 2);
   gPoke1(STIFF_LIMIT - 2, x);
   gPoke1(STIFF_LIMIT - 1, 0xEF);
+#if NET_TYPE_bonobo && CONSOLE_MIRROR
+  BonoboMirrorConsole(1, x);
+#endif
 }
 void PutChar(char c) {
   gbyte x = (gbyte)c;  // Unsigned!
@@ -135,4 +138,7 @@ void Console_Init() {
     gPoke2(p, 0xA3A3);  // blueish (in RGB or Composite) bottom bar
   }
   gPoke1(CONSOLE_LIMIT - 31, 0xFF);
+#if NET_TYPE_bonobo && CONSOLE_MIRROR
+  BonoboMirrorConsole(3, 0);
+#endif
 }
