@@ -601,7 +601,8 @@ func (g *Gamer) LaunchKernel(target string) {
 }
 
 func (g *Gamer) LaunchGame(gamename string) {
-	gamename = strings.ReplaceAll(gamename, ".", "_") // Substitue _ for .
+	gamename = strings.TrimSuffix(gamename, ".game")
+	gamename = strings.ReplaceAll(gamename, ".", "_") // Substitute _ for .
 
 	if newname, ok := Abbrevs[gamename]; ok {
 		gamename = newname

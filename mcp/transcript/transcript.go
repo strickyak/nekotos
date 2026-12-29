@@ -69,6 +69,7 @@ func (r *Rec) AppendString(s string) {
 		} else {
 			r.AppendString(s[:W])
 			r.AppendString("+ " + s[W:])
+			break
 		}
 	}
 }
