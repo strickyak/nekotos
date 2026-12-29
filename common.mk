@@ -38,6 +38,8 @@ _kernel.decb: _kernel.o
 	test -d $(NEKOTOS_OUT_DIR) || mkdir $(NEKOTOS_OUT_DIR)
 	cp -vf _kernel.decb $(NEKOTOS_OUT_DIR)/kernel.$(TARGET).decb
 	cp -vf $@.hash $(NEKOTOS_OUT_DIR)/kernel.$(TARGET).hash
+	cp -vf _kernel.decb.map $(NEKOTOS_OUT_DIR)/kernel.$(TARGET).map
+	cp -vf _kernel.decb.map $(NEKOTOS_OUT_DIR)/kernel.$(TARGET).$$(cat $@.hash).map
 	echo OKAY $@
 
 _kernel_sym.s : _kernel.decb

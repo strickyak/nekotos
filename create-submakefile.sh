@@ -64,6 +64,7 @@ do
 	echo '	cp -vf' $x.game /tmp/$x.game
 	echo '	cp -vf' $x.game /tmp/$x.'$$(cat _kernel.decb.hash).game'
 	echo '	cp -vf' $x.game '$(NEKOTOS_OUT_DIR)'/$x.'$$(cat _kernel.decb.hash).game'
+	echo '	cp -vf' $x.map '$(NEKOTOS_OUT_DIR)'/$x.'$$(cat _kernel.decb.hash).map'
 	echo '	echo OKAY $@'
     echo
 

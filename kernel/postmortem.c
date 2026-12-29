@@ -5,7 +5,7 @@
 #include "kernel/private.h"
 
 // Compile-time verification of struct kern offsets used by naked asm below
-// and by tfr9/v5 tether's -decode_pm postmortem analyzer.
+// and by tfr9/v5 tether's -just-decode-pm postmortem analyzer.
 typedef char _pm_chk_saved_sp[(offsetof(struct kern, saved_stack_pointer) == 12) ? 1 : -1];
 typedef char _pm_chk_pm_sp[(offsetof(struct kern, postmortem_sp) == 14) ? 1 : -1];
 typedef char _pm_chk_pm_act[(offsetof(struct kern, postmortem_active) == 16) ? 1 : -1];

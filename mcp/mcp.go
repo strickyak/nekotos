@@ -5,6 +5,7 @@ package mcp
 
 import (
 	"bytes"
+	"encoding/json"
 	"flag"
 	"io"
 	"log"
@@ -93,6 +94,12 @@ type Gamer struct {
 	MaxPlayers  uint
 	GWall       uint
 	GScore      uint
+
+	metaMu        sync.Mutex
+	KernelTarget  string
+	KernelMapPath string
+	GameName      string
+	GameMapPath   string
 }
 
 func (o Gamer) String() string {
@@ -317,6 +324,7 @@ func (g *Gamer) HandlePacket(p Packet) {
 
 			g.NekotOSHash = p.pay
 			log.Printf("GREETING(2) from NekotOSHash % 3x", p.pay)
+			g.updateKernelMapForHash()
 
 			g.PrintPlain(Format("*** (HASH) = %x", p.pay[:8]))
 			g.ConsoleSync()
@@ -358,6 +366,7 @@ func (g *Gamer) HandleClientRequest(p uint, pay []byte) {
 		Log("%q Shift-Break Debug: %q\n", g, pay)
 		// For now, we have no debug routine, so kill game.
 		g.PrintLine(Format("*** GAME KILLED: %q", why))
+		g.clearCurrentGame()
 		g.SendPacket(N_START, 0, nil)
 
 	case 'a': // Game Abort
@@ -366,6 +375,7 @@ func (g *Gamer) HandleClientRequest(p uint, pay []byte) {
 		if Dont_CausesHangs {
 			g.PrintLine(Format("*** GAME ABORTED: %s", why))
 		}
+		g.clearCurrentGame()
 		g.SendPacket(N_START, 0, nil)
 
 	case 'c': // Game Chain
@@ -382,6 +392,7 @@ func (g *Gamer) HandleClientRequest(p uint, pay []byte) {
 		if Dont_CausesHangs {
 			g.PrintLine(Format("*** GAME OVER: %s", why))
 		}
+		g.clearCurrentGame()
 		g.SendPacket(N_START, 0, nil)
 
 	case 'L': // Logging
@@ -590,11 +601,83 @@ func (g *Gamer) Printf(format string, args ...any) {
 	g.PrintPlain(Format(format, args...))
 }
 
+func absGamesPath(name string) string {
+	p := filepath.Join(*GAMES_DIR, name)
+	if abs, err := filepath.Abs(p); err == nil {
+		return abs
+	}
+	return p
+}
+
+func (g *Gamer) clearCurrentGame() {
+	g.metaMu.Lock()
+	g.GameName = ""
+	g.GameMapPath = ""
+	g.metaMu.Unlock()
+}
+
+func (g *Gamer) updateKernelMapForHash() {
+	g.metaMu.Lock()
+	defer g.metaMu.Unlock()
+	if g.KernelTarget == "" || len(g.NekotOSHash) == 0 {
+		return
+	}
+	versioned := absGamesPath(Format("kernel.%s.%02x.map", g.KernelTarget, g.NekotOSHash))
+	if _, err := os.Stat(versioned); err == nil {
+		g.KernelMapPath = versioned
+		return
+	}
+	unversioned := absGamesPath(Format("kernel.%s.map", g.KernelTarget))
+	if _, err := os.Stat(unversioned); err == nil {
+		g.KernelMapPath = unversioned
+	}
+}
+
+type PostmortemMeta struct {
+	KernelMap    string `json:"kernel_map,omitempty"`
+	GameMap      string `json:"game_map,omitempty"`
+	KernelTarget string `json:"kernel_target,omitempty"`
+	GameName     string `json:"game_name,omitempty"`
+}
+
+func ServePostmortemMeta(conn net.Conn, hellos map[uint][]byte) {
+	var target *Gamer
+	gamers := CurrentGamers()
+	if bb, ok := hellos[HELLO_HANDLE]; ok && len(bb) > 0 {
+		h := NiceHandle(string(bb))
+		target = gamers[h]
+	}
+	if target == nil && len(gamers) == 1 {
+		for _, g := range gamers {
+			target = g
+		}
+	}
+	var meta PostmortemMeta
+	if target != nil {
+		target.metaMu.Lock()
+		meta.KernelMap = target.KernelMapPath
+		meta.GameMap = target.GameMapPath
+		meta.KernelTarget = target.KernelTarget
+		meta.GameName = target.GameName
+		target.metaMu.Unlock()
+	}
+	b, _ := json.Marshal(meta)
+	b = append(b, '\n')
+	_, _ = conn.Write(b)
+}
+
 func (g *Gamer) LaunchKernel(target string) {
 	basename := strings.ToLower(filepath.Base(filepath.Clean(target)))
 	filename := filepath.Join(*GAMES_DIR, Format("kernel.%s.decb", basename))
 	log.Printf("GAMER %q LaunchKernel Filename %q\n", g.Handle, filename)
 	decb := Value(os.ReadFile(filename))
+
+	g.metaMu.Lock()
+	g.KernelTarget = basename
+	g.KernelMapPath = absGamesPath(Format("kernel.%s.map", basename))
+	g.GameName = ""
+	g.GameMapPath = ""
+	g.metaMu.Unlock()
 
 	g.SendDecbAndJump(decb, N_CALL)
 	log.Printf("GAMER %q LaunchKernel Sent %d. bytes\n", g.Handle, len(decb))
@@ -616,6 +699,12 @@ func (g *Gamer) LaunchGame(gamename string) {
 		KernelSendChat(kmsg)
 		return
 	}
+	basename := strings.ToLower(strings.TrimSuffix(filepath.Base(gamename), ".game"))
+	g.metaMu.Lock()
+	g.GameName = basename
+	g.GameMapPath = absGamesPath(Format("%s.%02x.map", basename, g.NekotOSHash))
+	g.metaMu.Unlock()
+
 	g.SendDecbAndJump(decb, N_START)
 }
 
@@ -629,6 +718,7 @@ func (g *Gamer) EnterLine() {
 		g.ExecuteSlashCommand(s[1:])
 	} else if s == "0" {
 		log.Printf("-> STOP <-")
+		g.clearCurrentGame()
 		g.SendPacket(N_START, 0, nil)
 	} else if len(s) == 1 {
 		// Quick commands
